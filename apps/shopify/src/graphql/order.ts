@@ -400,13 +400,21 @@ export const FINANCIAL_STATUS = lowercased([
   'VOIDED',
   'EXPIRED',
 ])
-// Unobserved values (PENDING_FULFILLMENT, OPEN, IN_PROGRESS, ON_HOLD, ...) throw until seen against REST.
 export const ORDER_FULFILLMENT_STATUS: EnumTable = {
   UNFULFILLED: null,
   FULFILLED: 'fulfilled',
   PARTIALLY_FULFILLED: 'partial',
   RESTOCKED: 'restocked',
 }
+/** Statuses about the unshipped remainder, which say nothing about what already shipped. */
+const ORDER_FULFILLMENT_OPEN = new Set([
+  'IN_PROGRESS',
+  'ON_HOLD',
+  'OPEN',
+  'PENDING_FULFILLMENT',
+  'REQUEST_DECLINED',
+  'SCHEDULED',
+])
 export const CANCEL_REASON = lowercased([
   'CUSTOMER',
   'DECLINED',
@@ -475,6 +483,16 @@ function mapEnum(table: EnumTable, value: string | null | undefined, label: stri
   if (!Object.prototype.hasOwnProperty.call(table, value))
     throw new Error(`shopify: unknown ${label} "${value}"`)
   return table[value] ?? null
+}
+
+/** REST order `fulfillment_status`; an unknown value warns, since throwing blocks every other order. */
+function orderFulfillmentStatus(value: string | null | undefined, anyShipped: boolean) {
+  if (value == null) return null
+  if (Object.prototype.hasOwnProperty.call(ORDER_FULFILLMENT_STATUS, value))
+    return ORDER_FULFILLMENT_STATUS[value] ?? null
+  if (!ORDER_FULFILLMENT_OPEN.has(value))
+    console.warn(`shopify: unknown order fulfillment status "${value}", read from shipped units`)
+  return anyShipped ? 'partial' : null
 }
 
 // ── adapter ────────────────────────────────────────────────────────────────────
@@ -629,10 +647,9 @@ export function toRawOrder(node: GqlOrder): RawOrderWithTransactions {
       ? { shop_money: { amount: money(node.totalShippingPriceSet) } }
       : null,
     financial_status: mapEnum(FINANCIAL_STATUS, node.displayFinancialStatus, 'financial status'),
-    fulfillment_status: mapEnum(
-      ORDER_FULFILLMENT_STATUS,
+    fulfillment_status: orderFulfillmentStatus(
       node.displayFulfillmentStatus,
-      'fulfillment status',
+      [...shipped.values()].some((units) => units > 0),
     ),
     cancel_reason: mapEnum(CANCEL_REASON, node.cancelReason, 'cancel reason'),
     payment_gateway_names: node.paymentGatewayNames ?? [],

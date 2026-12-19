@@ -453,15 +453,47 @@ describe('enum tables', () => {
     expect(raw.cancel_reason).toBe('customer')
   })
 
-  it('throws on every unknown value instead of lowercasing it', () => {
+  it.each([
+    'IN_PROGRESS',
+    'ON_HOLD',
+    'OPEN',
+    'PENDING_FULFILLMENT',
+    'REQUEST_DECLINED',
+    'SCHEDULED',
+  ])('reads an order in %s from what has shipped', (displayFulfillmentStatus) => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const order = { ...ORDER, displayFulfillmentStatus }
+    const cancelled = { ...ORDER.fulfillments[0]!, status: 'CANCELLED' }
+    expect(toRawOrder(order).fulfillment_status).toBe('partial')
+    expect(toRawOrder({ ...order, fulfillments: [] }).fulfillment_status).toBeNull()
+    expect(toRawOrder({ ...order, fulfillments: [cancelled] }).fulfillment_status).toBeNull()
+    expect(warn).not.toHaveBeenCalled()
+    warn.mockRestore()
+  })
+
+  it('warns on an unknown order fulfillment status instead of failing the sync', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const order = { ...ORDER, displayFulfillmentStatus: 'TELEPORTED', fulfillments: [] }
+    expect(toRawOrder(order).fulfillment_status).toBeNull()
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('"TELEPORTED"'))
+    warn.mockRestore()
+  })
+
+  it('syncs a held order alongside the rest of its page', async () => {
+    stubGraphql([
+      ordersPage([{ ...ORDER, displayFulfillmentStatus: 'ON_HOLD', fulfillments: [] }, ORDER]),
+    ])
+    const { records } = await syncOrders()
+    expect(records.map((r) => r.fields.fulfillmentStatus)).toEqual(['unfulfilled', 'partial'])
+  })
+
+  it('throws on every other unknown value instead of lowercasing it', () => {
     const f0 = ORDER.fulfillments[0]!
     const r0 = ORDER.refunds[0]!
     const rl0 = r0.refundLineItems.nodes[0]!
     const rt0 = r0.transactions.nodes[0]!
     const cases: Array<[GqlOrder, string]> = [
       [{ ...ORDER, displayFinancialStatus: 'PARTIALLY_AUTHORIZED' }, 'financial status'],
-      [{ ...ORDER, displayFulfillmentStatus: 'ON_HOLD' }, 'fulfillment status'],
-      [{ ...ORDER, displayFulfillmentStatus: 'IN_PROGRESS' }, 'fulfillment status'],
       [{ ...ORDER, cancelReason: 'BORED' }, 'cancel reason'],
       [{ ...ORDER, fulfillments: [{ ...f0, status: 'LOST' }] }, 'fulfillment status'],
       [{ ...ORDER, fulfillments: [{ ...f0, displayStatus: 'TELEPORTED' }] }, 'displayStatus'],
