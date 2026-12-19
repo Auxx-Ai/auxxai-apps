@@ -22,12 +22,12 @@ interface ListShopifyPayoutTransactionsOutput {
  * shorter list (brief 27 §4).
  */
 export default async function listShopifyPayoutTransactions(
-  input: ListShopifyPayoutTransactionsInput,
+  input: ListShopifyPayoutTransactionsInput
 ): Promise<ListShopifyPayoutTransactionsOutput> {
   const payoutId = String(input.payoutId ?? '').trim()
   if (!/^\d+$/.test(payoutId)) {
     throw new InvalidInputError(
-      `payoutId must be a numeric Shopify payout id, got "${input.payoutId}"`,
+      `payoutId must be a numeric Shopify payout id, got "${input.payoutId}"`
     )
   }
 

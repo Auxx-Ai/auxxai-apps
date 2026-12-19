@@ -6,7 +6,13 @@
 
 /** The seven activity meanings `processorActivityKindSchema` accepts. Closed set. */
 export type ProcessorActivityKind =
-  'charge' | 'refund' | 'fee' | 'adjustment' | 'outgoing_transfer' | 'returned_transfer' | 'unknown'
+  | 'charge'
+  | 'refund'
+  | 'fee'
+  | 'adjustment'
+  | 'outgoing_transfer'
+  | 'returned_transfer'
+  | 'unknown'
 
 /** Last-resort currency: neither a batch nor a transaction states one. */
 export const AUTHORIZE_NET_DEFAULT_CURRENCY = 'USD'
