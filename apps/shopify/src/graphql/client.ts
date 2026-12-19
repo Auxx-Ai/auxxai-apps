@@ -74,7 +74,7 @@ function throttleRetryMs(cost: NonNullable<GraphqlBody<unknown>['extensions']>['
 export async function shopifyGraphql<T>(
   http: ShopifyHttp,
   query: string,
-  variables: Record<string, unknown>,
+  variables: Record<string, unknown>
 ): Promise<GraphqlPage<T>> {
   const res = await fetch(
     `https://${http.shopDomain}/admin/api/${ADMIN_API_VERSION}/graphql.json`,
@@ -83,7 +83,7 @@ export async function shopifyGraphql<T>(
       headers: http.headers,
       body: JSON.stringify({ query, variables }),
       signal: AbortSignal.timeout(10_000),
-    },
+    }
   )
 
   const served = res.headers.get('X-Shopify-API-Version')

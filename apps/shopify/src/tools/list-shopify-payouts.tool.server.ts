@@ -27,7 +27,7 @@ interface ListShopifyPayoutsOutput {
  * oldest first, paged to exhaustion. A page failure is a refusal, never a shorter list.
  */
 export default async function listShopifyPayouts(
-  input: ListShopifyPayoutsInput,
+  input: ListShopifyPayoutsInput
 ): Promise<ListShopifyPayoutsOutput> {
   if (!DATE_RE.test(input.since)) {
     throw new InvalidInputError(`since must be YYYY-MM-DD, got "${input.since}"`)

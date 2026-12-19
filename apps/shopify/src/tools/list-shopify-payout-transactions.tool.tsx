@@ -37,7 +37,7 @@ export const listShopifyPayoutTransactionsTool = defineTool({
         sourceOrderId: z.string().nullable().describe('Shopify order id, when the row has one.'),
         sourceOrderTransactionId: z.string().nullable(),
         processedAt: z.string().describe('ISO 8601.'),
-      }),
+      })
     ),
   }),
   exampleOutput: {

@@ -90,10 +90,7 @@ const ESTIMATE_ADDRESS_COMPONENTS = [
  * residential flag, so offering one on ship-from would imply an input that is
  * never sent.
  */
-const ESTIMATE_DESTINATION_COMPONENTS = [
-  ...ESTIMATE_ADDRESS_COMPONENTS,
-  'residential',
-] as const
+const ESTIMATE_DESTINATION_COMPONENTS = [...ESTIMATE_ADDRESS_COMPONENTS, 'residential'] as const
 
 export const rateInputs = {
   // --- Rate: Estimate ---

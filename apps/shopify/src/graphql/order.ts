@@ -240,7 +240,7 @@ const LIST_SELECTION: Record<ListKey, string> = {
 async function requeryList<K extends ListKey>(
   http: ShopifyHttp,
   orderId: string,
-  key: K,
+  key: K
 ): Promise<GraphqlPage<GqlOrder[K]>> {
   const query = `query OrderList($id: ID!) { order(id: $id) { ${key}(first: ${ORDER_LIST_MAX}) { ${LIST_SELECTION[key]} } } }`
   const res = await shopifyGraphql<{ order: Pick<GqlOrder, K> | null }>(http, query, {
@@ -262,7 +262,7 @@ async function drainConnection<N>(
   field: string,
   fields: string,
   wrap: (connection: string) => string,
-  pick: (data: Record<string, unknown>) => GraphqlConnection<N> | null | undefined,
+  pick: (data: Record<string, unknown>) => GraphqlConnection<N> | null | undefined
 ): Promise<GraphqlPage<GraphqlConnection<N>>> {
   const selection = `${field}(first: ${FOLLOW_UP_FIRST}, after: $after) { ${PAGE_INFO} nodes { ${fields} } }`
   const query = `query FollowUp($id: ID!, $after: String) { ${wrap(selection)} }`
@@ -293,7 +293,7 @@ const orderConnection =
       field,
       fields,
       (selection) => `order(id: $id) { ${selection} }`,
-      (data) => (data.order as Record<string, Picked<N>> | null)?.[field],
+      (data) => (data.order as Record<string, Picked<N>> | null)?.[field]
     )
 
 /** A follow-up for a connection under a plain-list element (fulfillment, refund). */
@@ -307,25 +307,25 @@ const nodeConnection =
       field,
       fields,
       (selection) => `node(id: $id) { ... on ${type} { ${selection} } }`,
-      (data) => (data.node as Record<string, Picked<N>> | null)?.[field],
+      (data) => (data.node as Record<string, Picked<N>> | null)?.[field]
     )
 
 const drainLineItems = orderConnection<GqlLineItem>('lineItems', LINE_ITEM)
 const drainShippingLines = orderConnection<GqlShippingLine>('shippingLines', SHIPPING_LINE)
 const drainDiscounts = orderConnection<GqlDiscountApplication>(
   'discountApplications',
-  DISCOUNT_APPLICATION,
+  DISCOUNT_APPLICATION
 )
 const drainFulfillmentLines = nodeConnection<GqlFulfillmentLine>(
   'Fulfillment',
   'fulfillmentLineItems',
-  FULFILLMENT_LINE,
+  FULFILLMENT_LINE
 )
 const drainRefundLines = nodeConnection<GqlRefundLine>('Refund', 'refundLineItems', REFUND_LINE)
 const drainRefundTransactions = nodeConnection<GqlRefundTransaction>(
   'Refund',
   'transactions',
-  REFUND_TRANSACTION,
+  REFUND_TRANSACTION
 )
 
 /** Fetch whatever the page query cut off for one order, so it is never projected truncated. */
@@ -370,7 +370,7 @@ async function completeOrder(http: ShopifyHttp, input: GqlOrder): Promise<Graphq
 /** `fetchGraphqlPage`'s `complete` hook: any throttle retries the whole page. */
 export async function completeOrders(
   nodes: GqlOrder[],
-  http: ShopifyHttp,
+  http: ShopifyHttp
 ): Promise<GraphqlPage<GqlOrder[]>> {
   const out: GqlOrder[] = []
   for (const node of nodes) {
@@ -451,7 +451,7 @@ export const SHIPMENT_STATUS = lowercased(
     'READY_FOR_PICKUP',
     'SUBMITTED',
   ],
-  { FULFILLED: null, NOT_DELIVERED: 'failure' },
+  { FULFILLED: null, NOT_DELIVERED: 'failure' }
 )
 export const TRANSACTION_KIND = lowercased([
   'AUTHORIZATION',
@@ -649,7 +649,7 @@ export function toRawOrder(node: GqlOrder): RawOrderWithTransactions {
     financial_status: mapEnum(FINANCIAL_STATUS, node.displayFinancialStatus, 'financial status'),
     fulfillment_status: orderFulfillmentStatus(
       node.displayFulfillmentStatus,
-      [...shipped.values()].some((units) => units > 0),
+      [...shipped.values()].some((units) => units > 0)
     ),
     cancel_reason: mapEnum(CANCEL_REASON, node.cancelReason, 'cancel reason'),
     payment_gateway_names: node.paymentGatewayNames ?? [],
@@ -703,7 +703,7 @@ export function toRawOrder(node: GqlOrder): RawOrderWithTransactions {
       price_set: { shop_money: { amount: money(sl.originalPriceSet) } },
     })),
     discount_applications: complete(node.discountApplications, 'discountApplications').map(
-      toRawDiscountApplication,
+      toRawDiscountApplication
     ),
     transactions: node.transactions,
   }

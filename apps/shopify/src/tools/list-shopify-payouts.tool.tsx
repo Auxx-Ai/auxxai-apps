@@ -42,7 +42,7 @@ export const listShopifyPayoutsTool = defineTool({
           retriedPayoutsFeeMinor: z.number().int(),
           retriedPayoutsGrossMinor: z.number().int(),
         }),
-      }),
+      })
     ),
   }),
   exampleOutput: {

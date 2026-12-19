@@ -165,7 +165,7 @@ export async function shopifyPaymentsGetAll<T>(
   accessToken: string,
   path: string,
   resourceKey: string,
-  qs: Record<string, string>,
+  qs: Record<string, string>
 ): Promise<T[]> {
   const url = new URL(`https://${shopDomain}/admin/api/${API_VERSION}${path}`)
   for (const [k, v] of Object.entries(qs)) {
@@ -214,7 +214,7 @@ function nextPageUrl(linkHeader: string | null): string | undefined {
 export async function listAllPayouts(
   shopDomain: string,
   accessToken: string,
-  params: { dateMin: string; dateMax?: string; status?: PayoutStatus },
+  params: { dateMin: string; dateMax?: string; status?: PayoutStatus }
 ): Promise<PayoutRecord[]> {
   const raw = await shopifyPaymentsGetAll<RawPayout>(
     shopDomain,
@@ -225,7 +225,7 @@ export async function listAllPayouts(
       date_min: params.dateMin,
       date_max: params.dateMax ?? '',
       status: params.status ?? '',
-    },
+    }
   )
   // Shopify lists newest first; the platform walks a rail forward, so hand it oldest first.
   return raw
@@ -241,19 +241,19 @@ export async function listAllPayouts(
 export async function listAllPayoutTransactions(
   shopDomain: string,
   accessToken: string,
-  payoutId: string,
+  payoutId: string
 ): Promise<PayoutTransactionRecord[]> {
   const raw = await shopifyPaymentsGetAll<RawBalanceTransaction>(
     shopDomain,
     accessToken,
     '/shopify_payments/balance/transactions.json',
     'transactions',
-    { payout_id: payoutId },
+    { payout_id: payoutId }
   )
   const stray = raw.find((t) => String(t.payout_id) !== payoutId)
   if (stray) {
     throw new UpstreamServiceError(
-      `Shopify returned transaction ${stray.id} of payout ${String(stray.payout_id)} while listing payout ${payoutId}`,
+      `Shopify returned transaction ${stray.id} of payout ${String(stray.payout_id)} while listing payout ${payoutId}`
     )
   }
   return raw.map(mapBalanceTransaction)

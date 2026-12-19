@@ -92,7 +92,7 @@ export function balanceEvidence(raw: RawBalanceTransaction) {
     raw.processed_at != null &&
     (typeof raw.processed_at !== 'string' ||
       !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(
-        raw.processed_at,
+        raw.processed_at
       ) ||
       !Number.isFinite(Date.parse(raw.processed_at)))
   )

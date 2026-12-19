@@ -126,7 +126,7 @@ function imageUrl(media: GqlImageMedia | null | undefined): string | null {
  */
 export async function completeVariants(
   products: GqlProduct[],
-  http: ShopifyHttp,
+  http: ShopifyHttp
 ): Promise<GraphqlPage<GqlProduct[]>> {
   const out: GqlProduct[] = []
   for (const product of products) {
@@ -211,7 +211,7 @@ export function inventoryItemCosts(node: GqlProduct): Map<string, string | null>
     if (!v.inventoryItem) continue
     costs.set(
       String(legacyId(v.inventoryItem.legacyResourceId)),
-      v.inventoryItem.unitCost?.amount ?? null,
+      v.inventoryItem.unitCost?.amount ?? null
     )
   }
   return costs
