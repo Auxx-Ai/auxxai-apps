@@ -60,7 +60,7 @@ export function settlementWindows(
   }
   const endMs = boundary(endDate, true)
   const windows: SettlementWindow[] = []
-  for (let cursor = boundary(startDate, false); cursor <= endMs; ) {
+  for (let cursor = boundary(startDate, false); cursor <= endMs;) {
     const last = Math.min(cursor + maxDays * DAY_MS - 1000, endMs)
     windows.push({ first: isoSecond(cursor), last: isoSecond(last) })
     cursor = last + 1000
